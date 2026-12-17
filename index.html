@@ -1,0 +1,1620 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Banana Bread Breaker | Shakhi</title>
+
+<style>
+
+/* =====================================
+   COLOUR PALETTE
+===================================== */
+
+:root {
+  --cream: #F5F0EC;
+  --banana: #FFD900;
+  --espresso: #302321;
+  --crust: #92502F;
+  --cake: #E8C99A;
+  --terracotta: #A64F27;
+  --light-cream: #FFF9EF;
+}
+
+
+/* =====================================
+   GENERAL SETTINGS
+===================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--cream);
+  color: var(--espresso);
+  font-family: "Courier New", monospace;
+}
+
+.screen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  gap: 12px;
+  padding: 10px;
+}
+
+.screen.active {
+  display: flex;
+}
+
+
+/* =====================================
+   HOME SCREEN
+===================================== */
+
+#homeScreen {
+  background: var(--cream);
+}
+
+.logo {
+  color: var(--terracotta);
+  font-size: clamp(12px, 2.5vh, 16px);
+  letter-spacing: 3px;
+  font-weight: bold;
+}
+
+h1 {
+  font-size: clamp(25px, 6vh, 42px);
+  color: var(--espresso);
+  margin: 5px 0;
+}
+
+h2 {
+  font-size: clamp(20px, 4vh, 30px);
+  color: var(--terracotta);
+  margin: 5px 0;
+}
+
+p {
+  line-height: 1.5;
+  font-size: clamp(12px, 2.2vh, 15px);
+  max-width: 440px;
+  margin: 3px 0;
+}
+
+.rules {
+  background: var(--light-cream);
+  border: 2px solid var(--banana);
+  border-radius: 12px;
+  padding: 12px 18px;
+  width: min(90%, 440px);
+  text-align: left;
+  box-shadow: 0 4px 0 rgba(48,35,33,0.08);
+}
+
+.rules p {
+  margin: 5px 0;
+}
+
+.home-logo {
+  width: 200px;
+  max-width: 40vw;
+  height: 40px;
+  object-fit: contain;
+  display: block;
+  margin-top: 3px;
+}
+
+
+/* =====================================
+   BUTTONS
+===================================== */
+
+button {
+  background: var(--banana);
+  color: var(--espresso);
+  border: 2px solid var(--espresso);
+  padding: 12px 22px;
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--espresso);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+button:hover {
+  background: #F8D58B;
+}
+
+button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--espresso);
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.secondary-button {
+  background: var(--light-cream);
+}
+
+.small-note {
+  color: #876D5D;
+  font-size: 11px;
+}
+
+
+/* =====================================
+   GAME SCREEN
+===================================== */
+
+#gameScreen {
+  gap: 5px;
+  background: var(--cream);
+}
+
+.game-heading {
+  color: var(--terracotta);
+  font-size: clamp(13px, 2.5vh, 18px);
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+#gameInfo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  font-size: clamp(10px, 1.8vh, 13px);
+  color: var(--espresso);
+  font-weight: bold;
+}
+
+#timer {
+  color: #876D5D;
+  font-size: clamp(10px, 1.8vh, 13px);
+  letter-spacing: 1px;
+  font-weight: normal;
+}
+
+#timer.warning {
+  color: var(--terracotta);
+  font-weight: bold;
+}
+
+#gameCanvas {
+  display: block;
+
+  width: auto;
+  height: min(70dvh, 590px);
+  max-width: 94vw;
+  aspect-ratio: 4 / 5;
+
+  border: 3px solid var(--espresso);
+  border-radius: 8px;
+
+  /*
+    The GIF is a CSS background.
+    The browser animates it independently
+    of the canvas drawing loop.
+  */
+
+  background-color: var(--cream);
+  background-image: url("game-background.gif");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  touch-action: none;
+  box-shadow: 0 5px 0 rgba(48,35,33,0.15);
+}
+
+.game-footer {
+  font-size: 10px;
+  color: #876D5D;
+}
+
+
+/* =====================================
+   TIMEOUT POPUP
+===================================== */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+
+  background: rgba(48,35,33,0.48);
+
+  display: none;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+}
+
+.overlay.show {
+  display: flex;
+}
+
+.popup {
+  width: min(90%, 370px);
+
+  background: var(--light-cream);
+  border: 3px solid var(--banana);
+  border-radius: 14px;
+
+  padding: 25px 20px;
+
+  box-shadow: 0 7px 0 rgba(48,35,33,0.25);
+
+  animation: popupIn 0.25s ease-out;
+}
+
+.popup h2 {
+  color: var(--espresso);
+  font-size: clamp(20px, 4vw, 27px);
+  line-height: 1.3;
+}
+
+.popup p {
+  color: #876D5D;
+  margin: 10px auto;
+}
+
+@keyframes popupIn {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+
+/* =====================================
+   FINAL REVEAL SCREEN
+===================================== */
+
+#winScreen {
+  padding: 0;
+  gap: 0;
+  background: var(--espresso);
+  overflow: hidden;
+}
+
+#revealImage {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+  object-position: center;
+  background-color: #F5E6CC;
+  z-index: 0;
+}
+
+.reveal-controls {
+  position: absolute;
+  z-index: 2;
+
+  bottom: max(25px, env(safe-area-inset-bottom));
+
+  left: 0;
+  right: 0;
+
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+
+  padding: 10px;
+}
+
+.reveal-controls button {
+  min-width: 120px;
+}
+
+.reveal-controls .secondary-button {
+  background: var(--light-cream);
+}
+
+
+/* =====================================
+   LOSE SCREEN
+===================================== */
+
+#loseScreen {
+  background: var(--cream);
+}
+
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-height: 650px) {
+
+  #gameCanvas {
+    height: 65dvh;
+  }
+
+  #gameScreen {
+    gap: 3px;
+  }
+
+}
+
+@media (max-width: 500px) {
+
+  #gameCanvas {
+    max-width: 96vw;
+  }
+
+  .rules {
+    padding: 9px 13px;
+  }
+
+  .button-row {
+    gap: 8px;
+  }
+
+}
+
+</style>
+</head>
+
+
+<body>
+
+
+<!-- =====================================
+     HOME SCREEN
+===================================== -->
+
+<div id="homeScreen" class="screen active">
+
+  <div class="logo">
+    
+  </div>
+
+  <h1>HAPPY BIRTHDAY SHAKHI!</h1>
+
+  <p style="color:#A64F27;font-weight:bold;">
+    Your Adi boy made a game for you.
+  </p>
+
+  <div class="rules">
+
+  <h2 style="text-align:center; white-space:nowrap; font-size:clamp(14px, 3.5vw, 25px);">
+  🍌 BANANA BREAD BREAKER 🍞
+</h2>
+
+    <p>
+      
+    </p>
+
+    <p><strong>Your mission:</strong></p>
+
+    <p>
+      You control a banana paddle. Bounce the ball, smash all the
+      banana breads, if you win, you see your bday poster!
+    </p>
+
+    <p><strong>Rules:</strong></p>
+
+
+    <p>
+      You have <strong>3 lives</strong>. Don't lose them all!
+    </p>
+
+    <p>
+      And one more thing: you have 3 minutes. Good luck!
+    </p>
+
+  </div>
+
+  <button onclick="startGame()">
+    LET'S PLAY!
+  </button>
+
+  <!-- Your custom logo -->
+
+  <img
+    src="shakhi-ai-logo.png"
+    alt="Made with Shakhi AI"
+    class="home-logo"
+  >
+
+</div>
+
+
+
+<!-- =====================================
+     GAME SCREEN
+===================================== -->
+
+<div id="gameScreen" class="screen">
+
+  <div class="game-heading">
+    🍌 BANANA BREAD BREAKER 🍞
+  </div>
+
+  <div id="gameInfo">
+
+    <span id="lives">
+      Lives: 3
+    </span>
+
+    <span id="timer">
+      03:00
+    </span>
+
+    <span id="bricksLeft">
+      Bricks: 35
+    </span>
+
+  </div>
+
+  <canvas
+    id="gameCanvas"
+    width="480"
+    height="600"
+  ></canvas>
+
+  <div class="game-footer">
+    For any complaints, please call +91 9873653669. PLEASE CALLL!. Please babe???
+  </div>
+
+
+  <!-- TIMEOUT POPUP -->
+
+  <div id="timeoutOverlay" class="overlay">
+
+    <div class="popup">
+
+      <div class="logo">
+        
+      </div>
+
+      <h2>
+        Oh no, Babe 😕😕
+      </h2>
+
+      <p style="font-weight:bold;color:#302321;">
+        Times out.
+      </p>
+
+      <p>
+        The bread survived this round. Try Again?
+      </p>
+
+      <button onclick="startGame()">
+        PLAY AGAIN
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- =====================================
+     FINAL REVEAL SCREEN
+===================================== -->
+
+<div id="winScreen" class="screen">
+
+  <img
+    id="revealImage"
+    src="birthday-reveal.jpg"
+    alt="Your birthday surprise"
+  >
+
+  <div class="reveal-controls">
+
+    <button onclick="startGame()">
+      PLAY AGAIN
+    </button>
+
+    <button
+      class="secondary-button"
+      onclick="goHome()"
+    >
+      HOME
+    </button>
+
+  </div>
+
+</div>
+
+
+
+<!-- =====================================
+     GAME OVER SCREEN
+===================================== -->
+
+<div id="loseScreen" class="screen">
+
+  <div class="logo">
+    
+  </div>
+
+  <h1>Oh no, Babe 😕😕</h1>
+
+  <h2>THE BANANA BREAD WON.</h2>
+
+  <p>
+    Looks like you ran out of bananas... I mean, lives.
+  </p>
+
+  <p>
+    Give it another shot!
+  </p>
+
+  <button onclick="startGame()">
+    TRY AGAIN
+  </button>
+
+  <button
+    class="secondary-button"
+    onclick="goHome()"
+  >
+    HOME
+  </button>
+
+</div>
+
+
+
+<script>
+
+
+// =====================================
+// GAME CONFIGURATION
+// =====================================
+
+const GAME_DURATION = 3 * 60;
+
+
+// =====================================
+// CANVAS SETUP
+// =====================================
+
+const canvas = document.getElementById("gameCanvas");
+
+const ctx = canvas.getContext("2d");
+
+const W = canvas.width;
+
+const H = canvas.height;
+
+
+// =====================================
+// GAME VARIABLES
+// =====================================
+
+const paddle = {
+
+  x: W / 2 - 45,
+
+  y: H - 48,
+
+  width: 90,
+
+  height: 22,
+
+  speed: 7
+
+};
+
+
+let ball = {
+
+  x: W / 2,
+
+  y: H - 80,
+
+  size: 10,
+
+  dx: 3,
+
+  dy: -4
+
+};
+
+
+let bricks = [];
+
+let lives = 3;
+
+let running = false;
+
+let animationId = null;
+
+let timerInterval = null;
+
+let deadline = null;
+
+let remainingSeconds = GAME_DURATION;
+
+let mouseX = null;
+
+
+const keys = {
+
+  left: false,
+
+  right: false
+
+};
+
+
+// =====================================
+// SCREEN MANAGEMENT
+// =====================================
+
+function showScreen(screenId) {
+
+  document.querySelectorAll(".screen").forEach(screen => {
+
+    screen.classList.remove("active");
+
+  });
+
+  document.getElementById(screenId).classList.add("active");
+
+}
+
+
+// =====================================
+// CREATE BREAD BRICKS
+// =====================================
+
+function createBricks() {
+
+  bricks = [];
+
+  const rows = 5;
+
+  const cols = 7;
+
+  const brickWidth = 54;
+
+  const brickHeight = 30;
+
+  const gap = 10;
+
+  const totalWidth =
+    cols * brickWidth + (cols - 1) * gap;
+
+  const startX = (W - totalWidth) / 2;
+
+
+  for (let row = 0; row < rows; row++) {
+
+    for (let col = 0; col < cols; col++) {
+
+      bricks.push({
+
+        x: startX + col * (brickWidth + gap),
+
+        y: 65 + row * (brickHeight + gap),
+
+        width: brickWidth,
+
+        height: brickHeight,
+
+        alive: true
+
+      });
+
+    }
+
+  }
+
+}
+
+
+// =====================================
+// RESET BALL
+// =====================================
+
+function resetBall() {
+
+  ball.x = W / 2;
+
+  ball.y = H - 80;
+
+  ball.dx = Math.random() > 0.5 ? 3 : -3;
+
+  ball.dy = -4;
+
+  paddle.x = W / 2 - paddle.width / 2;
+
+  mouseX = null;
+
+}
+
+
+// =====================================
+// TIMER FUNCTIONS
+// =====================================
+
+function startTimer() {
+
+  stopTimer();
+
+  remainingSeconds = GAME_DURATION;
+
+  deadline = Date.now() + GAME_DURATION * 1000;
+
+  updateTimerDisplay();
+
+
+  timerInterval = setInterval(() => {
+
+    if (!running) return;
+
+    remainingSeconds = Math.max(
+
+      0,
+
+      Math.ceil((deadline - Date.now()) / 1000)
+
+    );
+
+    updateTimerDisplay();
+
+
+    if (remainingSeconds <= 0) {
+
+      timeOut();
+
+    }
+
+  }, 200);
+
+}
+
+
+function stopTimer() {
+
+  if (timerInterval !== null) {
+
+    clearInterval(timerInterval);
+
+    timerInterval = null;
+
+  }
+
+}
+
+
+function updateTimerDisplay() {
+
+  const minutes = Math.floor(remainingSeconds / 60);
+
+  const seconds = remainingSeconds % 60;
+
+  const display =
+
+    String(minutes).padStart(2, "0") +
+
+    ":" +
+
+    String(seconds).padStart(2, "0");
+
+
+  const timerElement = document.getElementById("timer");
+
+  timerElement.textContent = display;
+
+  timerElement.classList.toggle(
+
+    "warning",
+
+    remainingSeconds <= 30
+
+  );
+
+}
+
+
+// =====================================
+// START GAME
+// =====================================
+
+function startGame() {
+
+  if (animationId !== null) {
+
+    cancelAnimationFrame(animationId);
+
+    animationId = null;
+
+  }
+
+  stopTimer();
+
+  lives = 3;
+
+  createBricks();
+
+  resetBall();
+
+  running = true;
+
+  document.getElementById("timeoutOverlay")
+    .classList.remove("show");
+
+  updateInfo();
+
+  showScreen("gameScreen");
+
+  draw();
+
+  startTimer();
+
+  animationId = requestAnimationFrame(gameLoop);
+
+}
+
+
+// =====================================
+// RETURN HOME
+// =====================================
+
+function goHome() {
+
+  running = false;
+
+  stopTimer();
+
+  if (animationId !== null) {
+
+    cancelAnimationFrame(animationId);
+
+    animationId = null;
+
+  }
+
+  document.getElementById("timeoutOverlay")
+    .classList.remove("show");
+
+  showScreen("homeScreen");
+
+}
+
+
+// =====================================
+// TIMEOUT
+// =====================================
+
+function timeOut() {
+
+  if (!running) return;
+
+  running = false;
+
+  stopTimer();
+
+  if (animationId !== null) {
+
+    cancelAnimationFrame(animationId);
+
+    animationId = null;
+
+  }
+
+  draw();
+
+  document.getElementById("timeoutOverlay")
+    .classList.add("show");
+
+}
+
+
+// =====================================
+// DRAW BACKGROUND
+// =====================================
+
+function drawBackground() {
+
+  /*
+    Clear the canvas without painting
+    over its transparent background.
+
+    The animated GIF is supplied by CSS
+    behind the canvas drawing.
+  */
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Decorative border
+
+  ctx.strokeStyle = "rgba(48,35,33,0.25)";
+
+  ctx.lineWidth = 2;
+
+  ctx.strokeRect(10, 10, W - 20, H - 20);
+
+}
+
+
+// =====================================
+// DRAW BREAD BRICKS
+// =====================================
+
+function drawBread(brick) {
+
+  const x = brick.x;
+
+  const y = brick.y;
+
+  const w = brick.width;
+
+  const h = brick.height;
+
+
+  // Toasted crust
+
+  ctx.fillStyle = "#92502F";
+
+  ctx.beginPath();
+
+  ctx.roundRect(x, y, w, h, 8);
+
+  ctx.fill();
+
+
+  // Golden cake interior
+
+  ctx.fillStyle = "#E8C99A";
+
+  ctx.beginPath();
+
+  ctx.roundRect(
+
+    x + 4,
+
+    y + 4,
+
+    w - 8,
+
+    h - 8,
+
+    6
+
+  );
+
+  ctx.fill();
+
+
+  // Golden highlight
+
+  ctx.fillStyle = "#FFF0CF";
+
+  ctx.beginPath();
+
+  ctx.roundRect(
+
+    x + 9,
+
+    y + 7,
+
+    w - 18,
+
+    5,
+
+    3
+
+  );
+
+  ctx.fill();
+
+
+  // Cake texture
+
+  ctx.fillStyle = "#C58D55";
+
+  ctx.fillRect(x + 15, y + 18, 4, 3);
+
+  ctx.fillRect(x + 34, y + 16, 3, 3);
+
+}
+
+
+// =====================================
+// DRAW BANANA PADDLE
+// =====================================
+
+function drawBanana() {
+
+  const x = paddle.x;
+
+  const y = paddle.y;
+
+  const w = paddle.width;
+
+  const h = paddle.height;
+
+  ctx.save();
+
+
+  // Dark brown outline
+
+  ctx.fillStyle = "#92502F";
+
+  ctx.beginPath();
+
+  ctx.moveTo(x + 5, y + 5);
+
+  ctx.quadraticCurveTo(
+
+    x + w / 2,
+
+    y + h + 12,
+
+    x + w - 5,
+
+    y + 5
+
+  );
+
+  ctx.quadraticCurveTo(
+
+    x + w - 12,
+
+    y + h - 5,
+
+    x + 5,
+
+    y + 5
+
+  );
+
+  ctx.fill();
+
+
+  // Bright banana yellow body
+
+  ctx.fillStyle = "#FFD900";
+
+  ctx.beginPath();
+
+  ctx.moveTo(x + 8, y + 5);
+
+  ctx.quadraticCurveTo(
+
+    x + w / 2,
+
+    y + h - 3,
+
+    x + w - 8,
+
+    y + 5
+
+  );
+
+  ctx.quadraticCurveTo(
+
+    x + w - 18,
+
+    y + h - 2,
+
+    x + 8,
+
+    y + 5
+
+  );
+
+  ctx.fill();
+
+
+  // Bright highlight
+
+  ctx.strokeStyle = "#FFF36A";
+
+  ctx.lineWidth = 3;
+
+  ctx.beginPath();
+
+  ctx.moveTo(x + 17, y + 8);
+
+  ctx.quadraticCurveTo(
+
+    x + w / 2,
+
+    y + h - 1,
+
+    x + w - 17,
+
+    y + 8
+
+  );
+
+  ctx.stroke();
+
+
+  // Brown banana tips
+
+  ctx.fillStyle = "#65401D";
+
+  ctx.fillRect(x + 3, y + 3, 7, 5);
+
+  ctx.fillRect(x + w - 10, y + 3, 7, 5);
+
+
+  ctx.restore();
+
+}
+
+
+// =====================================
+// DRAW BALL
+// =====================================
+
+function drawBall() {
+
+  ctx.fillStyle = "#302321";
+
+  ctx.fillRect(
+
+    ball.x - ball.size / 2,
+
+    ball.y - ball.size / 2,
+
+    ball.size,
+
+    ball.size
+
+  );
+
+}
+
+
+// =====================================
+// DRAW ENTIRE GAME
+// =====================================
+
+function draw() {
+
+  drawBackground();
+
+
+  // Remaining bread bricks
+
+  bricks.forEach(brick => {
+
+    if (brick.alive) {
+
+      drawBread(brick);
+
+    }
+
+  });
+
+
+  drawBanana();
+
+  drawBall();
+
+}
+
+
+// =====================================
+// UPDATE GAME LOGIC
+// =====================================
+
+function updateGame() {
+
+
+  // Keyboard movement
+
+  if (keys.left) {
+
+    paddle.x -= paddle.speed;
+
+  }
+
+  if (keys.right) {
+
+    paddle.x += paddle.speed;
+
+  }
+
+
+  // Mouse and touch movement
+
+  if (mouseX !== null) {
+
+    paddle.x = mouseX - paddle.width / 2;
+
+  }
+
+
+  // Keep paddle within canvas
+
+  paddle.x = Math.max(
+
+    0,
+
+    Math.min(W - paddle.width, paddle.x)
+
+  );
+
+
+  // Move ball
+
+  ball.x += ball.dx;
+
+  ball.y += ball.dy;
+
+
+  // Wall collision
+
+  if (
+
+    ball.x - ball.size / 2 <= 0 ||
+
+    ball.x + ball.size / 2 >= W
+
+  ) {
+
+    ball.dx *= -1;
+
+  }
+
+
+  // Top wall collision
+
+  if (ball.y - ball.size / 2 <= 0) {
+
+    ball.dy *= -1;
+
+  }
+
+
+  // Paddle collision
+
+  if (
+
+    ball.dy > 0 &&
+
+    ball.y + ball.size / 2 >= paddle.y &&
+
+    ball.y - ball.size / 2 <= paddle.y + paddle.height &&
+
+    ball.x >= paddle.x &&
+
+    ball.x <= paddle.x + paddle.width
+
+  ) {
+
+    ball.dy = -Math.abs(ball.dy);
+
+    const hitPosition =
+
+      (ball.x - (paddle.x + paddle.width / 2)) /
+
+      (paddle.width / 2);
+
+    ball.dx = hitPosition * 4;
+
+  }
+
+
+  // Brick collision
+
+  bricks.forEach(brick => {
+
+    if (!brick.alive) return;
+
+    if (
+
+      ball.x + ball.size / 2 > brick.x &&
+
+      ball.x - ball.size / 2 < brick.x + brick.width &&
+
+      ball.y + ball.size / 2 > brick.y &&
+
+      ball.y - ball.size / 2 < brick.y + brick.height
+
+    ) {
+
+      brick.alive = false;
+
+      ball.dy *= -1;
+
+    }
+
+  });
+
+
+  // Check remaining bricks
+
+  const remaining = bricks.filter(
+
+    brick => brick.alive
+
+  ).length;
+
+
+  if (remaining === 0) {
+
+    showWinScreen();
+
+    return;
+
+  }
+
+
+  // Ball falls below paddle
+
+  if (ball.y - ball.size / 2 > H) {
+
+    lives--;
+
+    updateInfo();
+
+
+    if (lives <= 0) {
+
+      showLoseScreen();
+
+      return;
+
+    }
+
+    resetBall();
+
+  }
+
+
+  updateInfo();
+
+}
+
+
+// =====================================
+// GAME LOOP
+// =====================================
+
+function gameLoop() {
+
+  if (!running) return;
+
+  updateGame();
+
+  if (!running) return;
+
+  draw();
+
+  animationId = requestAnimationFrame(gameLoop);
+
+}
+
+
+// =====================================
+// UPDATE GAME INFORMATION
+// =====================================
+
+function updateInfo() {
+
+  const remaining = bricks.filter(
+
+    brick => brick.alive
+
+  ).length;
+
+
+  document.getElementById("lives").textContent =
+
+    `Lives: ${lives}`;
+
+
+  document.getElementById("bricksLeft").textContent =
+
+    `Bricks: ${remaining}`;
+
+}
+
+
+// =====================================
+// WIN SCREEN
+// =====================================
+
+function showWinScreen() {
+
+  if (!running) return;
+
+  running = false;
+
+  stopTimer();
+
+  if (animationId !== null) {
+
+    cancelAnimationFrame(animationId);
+
+    animationId = null;
+
+  }
+
+  showScreen("winScreen");
+
+}
+
+
+// =====================================
+// LOSE SCREEN
+// =====================================
+
+function showLoseScreen() {
+
+  running = false;
+
+  stopTimer();
+
+  if (animationId !== null) {
+
+    cancelAnimationFrame(animationId);
+
+    animationId = null;
+
+  }
+
+  showScreen("loseScreen");
+
+}
+
+
+// =====================================
+// KEYBOARD CONTROLS
+// =====================================
+
+document.addEventListener("keydown", event => {
+
+  if (
+
+    event.key === "ArrowLeft" ||
+
+    event.key === "a" ||
+
+    event.key === "A"
+
+  ) {
+
+    keys.left = true;
+
+    event.preventDefault();
+
+  }
+
+
+  if (
+
+    event.key === "ArrowRight" ||
+
+    event.key === "d" ||
+
+    event.key === "D"
+
+  ) {
+
+    keys.right = true;
+
+    event.preventDefault();
+
+  }
+
+});
+
+
+document.addEventListener("keyup", event => {
+
+  if (
+
+    event.key === "ArrowLeft" ||
+
+    event.key === "a" ||
+
+    event.key === "A"
+
+  ) {
+
+    keys.left = false;
+
+  }
+
+
+  if (
+
+    event.key === "ArrowRight" ||
+
+    event.key === "d" ||
+
+    event.key === "D"
+
+  ) {
+
+    keys.right = false;
+
+  }
+
+});
+
+
+// =====================================
+// MOUSE AND TOUCH CONTROLS
+// =====================================
+
+function movePaddleToPointer(event) {
+
+  const rect = canvas.getBoundingClientRect();
+
+  const scaleX = W / rect.width;
+
+  mouseX = (event.clientX - rect.left) * scaleX;
+
+}
+
+
+canvas.addEventListener("pointermove", event => {
+
+  movePaddleToPointer(event);
+
+});
+
+
+canvas.addEventListener("pointerdown", event => {
+
+  movePaddleToPointer(event);
+
+});
+
+
+canvas.addEventListener("pointerleave", () => {
+
+  mouseX = null;
+
+});
+
+
+</script>
+
+</body>
+</html>
